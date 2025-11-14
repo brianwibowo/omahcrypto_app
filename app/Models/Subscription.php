@@ -31,10 +31,8 @@ class Subscription extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'user_form_data' => 'array', // Ini akan otomatis mengubah JSON ke array saat diambil
+        'user_form_data' => 'array', // <-- INI KUNCINYA
     ];
-
-    // ----- Relasi (Opsional tapi sangat direkomendasikan) -----
 
     /**
      * Dapatkan user yang memiliki langganan ini.
