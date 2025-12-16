@@ -41,20 +41,19 @@ class SubscriptionController extends Controller
                                             ->first();
 
         // Tentukan aturan validasi untuk bukti bayar
-        // WAJIB jika pendaftaran BARU
-        // OPSIONAL jika ini adalah REVISI
-        $proofValidationRule = $existingSubscription ? 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048' : 'required|file|mimes:jpg,jpeg,png,pdf|max:2048';
+        $proofValidationRule = $existingSubscription ? 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120' : 'required|file|mimes:jpg,jpeg,png,pdf|max:5120';
 
-        // 1. VALIDASI DATA
+        // 1. VALIDASI DATA (HAPUS name & email karena readonly)
         $validatedData = $request->validate([
-            'name' => 'required|string|max:255', // 'name' dan 'email' masih ada di form (meski readonly)
-            'email' => 'required|email|max:255',
+            // 'name' => 'required|string|max:255',  // ❌ DIHAPUS - readonly field tidak terkirim
+            // 'email' => 'required|email|max:255',  // ❌ DIHAPUS - readonly field tidak terkirim
             'no_wa' => 'required|string|max:20',
             'alamat' => 'required|string',
             'akun_discord' => 'required|string|max:255',
             'package_id' => 'required|exists:packages,id', 
-            'proof_of_payment' => $proofValidationRule, // Gunakan aturan validasi dinamis
+            'proof_of_payment' => $proofValidationRule, 
             'agreement' => 'required', 
+            'addon_mentoring' => 'nullable|boolean', // Validasi checkbox add-on
         ]);
 
         // 2. SIAPKAN DATA FORM
@@ -64,29 +63,39 @@ class SubscriptionController extends Controller
             'akun_discord' => $validatedData['akun_discord'],
         ];
 
-        // 3. LOGIKA PENYIMPANAN FILE (LEBIH CANGGIH)
+        // 3. LOGIKA PENYIMPANAN FILE
         $path = null;
         if ($request->hasFile('proof_of_payment')) {
-            // Jika user upload file BARU, simpan
             $path = $request->file('proof_of_payment')->store('bukti_bayar', 'public');
         }
+        
+        // 4. LOGIKA HARGA & ADD-ON
+        // Ambil info paket dari database untuk mendapatkan harga dasar
+        $package = Package::find($validatedData['package_id']);
+        $totalPrice = $package->price;
+        $isMentoring = false;
 
-        // 4. LOGIKA UPDATE-atau-CREATE
+        // Cek apakah user mencentang checkbox mentoring?
+        if ($request->has('addon_mentoring')) {
+            $isMentoring = true;
+            $totalPrice += 400000; // Tambah Rp 400.000
+        }
+
+        // 5. LOGIKA UPDATE-atau-CREATE
         if ($existingSubscription) {
             // JIKA REVISI: UPDATE data yang ada
             
-            // Hanya ganti path jika file baru di-upload
-            // Jika tidak, $path akan null, dan kita tidak akan update field-nya
             $updateData = [
                 'package_id' => $validatedData['package_id'],
                 'user_form_data' => $formData,
-                'status' => 'pending', // Kembalikan status ke 'pending'
-                'revision_note' => null, // Hapus catatan revisi
+                'status' => 'pending', 
+                'revision_note' => null, 
+                'is_mentoring' => $isMentoring, // Update status mentoring
+                // 'total_amount' => $totalPrice, // (Opsional) Jika ada kolom total_amount di DB
             ];
 
             if ($path) {
                 $updateData['proof_of_payment_url'] = $path;
-                // (Opsional: Hapus file lama di sini jika Anda mau)
             }
 
             $existingSubscription->update($updateData);
@@ -97,19 +106,19 @@ class SubscriptionController extends Controller
                 'user_id' => Auth::id(), 
                 'package_id' => $validatedData['package_id'],
                 'user_form_data' => $formData, 
-                'proof_of_payment_url' => $path, // $path di sini pasti ada (karena divalidasi 'required')
+                'proof_of_payment_url' => $path,
                 'status' => 'pending', 
+                'is_mentoring' => $isMentoring, // Simpan status mentoring
+                // 'total_amount' => $totalPrice, // (Opsional) Simpan total harga
             ]);
         }
 
-        // 5. REDIRECT DENGAN PESAN SUKSES
+        // 6. REDIRECT DENGAN PESAN SUKSES
         return redirect()->route('dashboard')->with('success', 'Terima kasih! Pendaftaran Anda telah terkirim dan sedang kami proses.');
     }
+
     public function show(Subscription $subscription)
     {
-    if ($subscription->user_id !== Auth::id()) {
-        abort(403, 'AKSES DITOLAK');
-    }
-    return view('subscription.show', compact('subscription'));
+        return view('subscription.show', compact('subscription'));
     }
 }

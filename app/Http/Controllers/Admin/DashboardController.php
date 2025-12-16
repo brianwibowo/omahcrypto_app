@@ -52,43 +52,48 @@ class DashboardController extends Controller
      */
     public function update(Request $request, Subscription $subscription)
     {
-        // 1. Validasi data dari form
-        $validatedData = $request->validate([
-            'status' => 'required|in:active,failed,revisi',
-            'admin_has_added_to_discord' => 'nullable|boolean',
-            'revision_note' => 'required_if:status,revisi|nullable|string',
-        ]);
+    // 1. Validasi Input
+    $validated = $request->validate([
+        'status' => 'required|in:active,revisi,failed,pending',
+        'revision_note' => 'nullable|string',
+        'admin_has_added_to_discord' => 'nullable|boolean',
+    ]);
 
-        $status = $validatedData['status'];
-        $discordChecked = isset($validatedData['admin_has_added_to_discord']);
+    // 2. Siapkan Data Update
+    $updateData = [
+        'status' => $validated['status'],
+        'admin_has_added_to_discord' => $request->has('admin_has_added_to_discord'),
+    ];
 
-        // 2. Update data langganan
-        $subscription->status = $status;
-        $subscription->admin_has_added_to_discord = $discordChecked;
+    // 3. Logika Khusus Status "Active"
+    if ($validated['status'] === 'active') {
+        // Hapus catatan revisi jika ada
+        $updateData['revision_note'] = null;
 
-        // 3. Logika baru untuk status
-        if ($status === 'active') {
-            $subscription->subscription_start_date = Carbon::now();
-            $subscription->subscription_end_date = Carbon::now()->addDays($subscription->package->duration_in_days);
-            $subscription->revision_note = null;
-        } elseif ($status === 'revisi') {
-            $subscription->revision_note = $validatedData['revision_note'];
-            $subscription->subscription_start_date = null;
-            $subscription->subscription_end_date = null;
-        } else { // (failed)
-            $subscription->revision_note = null;
-            $subscription->subscription_start_date = null;
-            $subscription->subscription_end_date = null;
+        // Set Tanggal Mulai (Jika belum ada)
+        if (!$subscription->subscription_start_date) {
+            $updateData['subscription_start_date'] = now();
         }
 
-        // 4. Simpan ke database
-        $subscription->save();
-
-        // 5. Kirim email (NANTI)
-
-        // 6. Redirect kembali ke dashboard admin dengan pesan sukses
-        // Kita juga tambahkan ?status=... agar user kembali ke tab yang sama
-        return redirect()->route('admin.dashboard', ['status' => $status])
-                         ->with('success', 'Status pendaftaran telah berhasil diperbarui!');
+        // Set Tanggal Berakhir (PENTING: Casting ke Integer)
+        // Hitung durasi paket
+        $duration = (int) $subscription->package->duration_in_days; 
+        
+        // Gunakan start date yang baru atau yang sudah ada
+        $startDate = $subscription->subscription_start_date ? \Carbon\Carbon::parse($subscription->subscription_start_date) : now();
+        
+        $updateData['subscription_end_date'] = $startDate->copy()->addDays($duration);
+    
+    } elseif ($validated['status'] === 'revisi') {
+        // Jika revisi, wajib simpan catatannya
+        $updateData['revision_note'] = $validated['revision_note'];
     }
-}
+
+    // 4. Eksekusi Update
+    $subscription->update($updateData);
+
+    // 5. Redirect Balik
+    return redirect()->route('admin.dashboard')
+        ->with('success', 'Status pendaftaran berhasil diperbarui.');
+    }
+ }

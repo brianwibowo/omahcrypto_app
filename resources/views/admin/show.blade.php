@@ -21,103 +21,131 @@
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900 dark:text-gray-100 grid grid-cols-1 md:grid-cols-3 gap-6">
 
-                    <div class="md:col-span-2 space-y-4">
+                    <div class="md:col-span-2 space-y-6">
                         
+                        {{-- DATA PENDAFTAR --}}
                         <div>
-                            <h3 class="text-lg font-medium">Data Pendaftar</h3>
-                            <dl class="mt-2 border-t border-b border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
-                                <div class="py-3 flex justify-between text-sm font-medium">
-                                    <dt class="text-gray-500 dark:text-gray-400">Nama Lengkap</dt>
-                                    <dd class="text-gray-900 dark:text-white">{{ $subscription->user->name }}</dd>
+                            <h3 class="text-lg font-bold border-b border-gray-200 dark:border-gray-700 pb-2 mb-3">Data Pendaftar</h3>
+                            <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+                                <div class="sm:col-span-1">
+                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Nama Lengkap</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $subscription->user->name }}</dd>
                                 </div>
-                                <div class="py-3 flex justify-between text-sm font-medium">
-                                    <dt class="text-gray-500 dark:text-gray-400">Email</dt>
-                                    <dd class="text-gray-900 dark:text-white">{{ $subscription->user->email }}</dd>
+                                <div class="sm:col-span-1">
+                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Email</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $subscription->user->email }}</dd>
                                 </div>
-                                <div class="py-3 flex justify-between text-sm font-medium">
-                                    <dt class="text-gray-500 dark:text-gray-400">No. WhatsApp</dt>
-                                    <dd class="text-gray-900 dark:text-white">{{ $subscription->user_form_data['no_wa'] }}</dd>
+                                <div class="sm:col-span-1">
+                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">No. WhatsApp</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $subscription->user_form_data['no_wa'] }}</dd>
                                 </div>
-                                <div class="py-3 flex justify-between text-sm font-medium">
-                                    <dt class="text-gray-500 dark:text-gray-400">Akun Discord</dt>
-                                    <dd class="text-gray-900 dark:text-white">{{ $subscription->user_form_data['akun_discord'] }}</dd>
+                                <div class="sm:col-span-1">
+                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Akun Discord</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $subscription->user_form_data['akun_discord'] }}</dd>
                                 </div>
-                                <div class="py-3 flex justify-between text-sm font-medium">
-                                    <dt class="text-gray-500 dark:text-gray-400">Alamat</dt>
-                                    <dd class="text-gray-900 dark:text-white">{{ $subscription->user_form_data['alamat'] }}</dd>
+                                <div class="sm:col-span-2">
+                                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Alamat</dt>
+                                    <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $subscription->user_form_data['alamat'] }}</dd>
                                 </div>
                             </dl>
                         </div>
 
+                        {{-- DATA PAKET & ADD-ON (DIPERBAIKI) --}}
                         <div>
-                            <h3 class="text-lg font-medium">Data Paket</h3>
-                            <dl class="mt-2 border-t border-b border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700">
-                                <div class="py-3 flex justify-between text-sm font-medium">
-                                    <dt class="text-gray-500 dark:text-gray-400">Paket Dipilih</dt>
-                                    <dd class="text-gray-900 dark:text-white">{{ $subscription->package->name }}</dd>
-                                </div>
-                                <div class="py-3 flex justify-between text-sm font-medium">
-                                    <dt class="text-gray-500 dark:text-gray-400">Harga</dt>
-                                    <dd class="text-gray-900 dark:text-white">Rp {{ number_format($subscription->package->price, 0, ',', '.') }}</dd>
-                                </div>
-                            </dl>
+                            <h3 class="text-lg font-bold border-b border-gray-200 dark:border-gray-700 pb-2 mb-3">Rincian Paket & Pembayaran</h3>
+                            <div class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg">
+                                <dl class="divide-y divide-gray-200 dark:divide-gray-700">
+                                    <div class="py-2 flex justify-between text-sm">
+                                        <dt class="font-medium text-gray-500 dark:text-gray-400">Paket Dasar</dt>
+                                        <dd class="text-gray-900 dark:text-white">{{ $subscription->package->name }} (Rp {{ number_format($subscription->package->price, 0, ',', '.') }})</dd>
+                                    </div>
+
+                                    {{-- TAMPILAN STATUS ADD-ON --}}
+                                    <div class="py-2 flex justify-between text-sm items-center">
+                                        <dt class="font-medium text-gray-500 dark:text-gray-400">Mentoring Private 1o1 (Add-on)</dt>
+                                        <dd>
+                                            @if($subscription->is_mentoring)
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300">
+                                                    YA (+ Rp 400.000)
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                                                    TIDAK
+                                                </span>
+                                            @endif
+                                        </dd>
+                                    </div>
+
+                                    <div class="py-2 flex justify-between text-base font-bold border-t border-gray-300 dark:border-gray-600 mt-2 pt-2">
+                                        <dt class="text-gray-900 dark:text-white">Total Tagihan</dt>
+                                        <dd class="text-indigo-600 dark:text-indigo-400">
+                                            @php
+                                                $total = $subscription->package->price + ($subscription->is_mentoring ? 400000 : 0);
+                                            @endphp
+                                            Rp {{ number_format($total, 0, ',', '.') }}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </div>
                         </div>
                     </div>
 
                     <div class="md:col-span-1 space-y-6">
                         
                         <div>
-                            <h3 class="text-lg font-medium">Bukti Pembayaran</h3>
-                            <div class="mt-2 border border-gray-200 dark:border-gray-700 rounded-lg p-2">
-                                <a href="{{ asset('storage/' . $subscription->proof_of_payment_url) }}" target="_blank" rel="noopener noreferrer">
+                            <h3 class="text-lg font-bold mb-3">Bukti Pembayaran</h3>
+                            <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-2 bg-gray-50 dark:bg-gray-900">
+                                <a href="{{ asset('storage/' . $subscription->proof_of_payment_url) }}" target="_blank" rel="noopener noreferrer" class="block group relative">
                                     <img src="{{ asset('storage/' . $subscription->proof_of_payment_url) }}" 
                                          alt="Bukti Pembayaran" 
-                                         class="rounded-lg w-full object-contain">
-                                </a>
-                                <a href="{{ asset('storage/' . $subscription->proof_of_payment_url) }}" target="_blank" rel="noopener noreferrer" 
-                                   class="mt-2 block text-center text-sm text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-200">
-                                    Lihat Ukuran Penuh
+                                         class="rounded-lg w-full object-contain max-h-64 mx-auto group-hover:opacity-75 transition">
+                                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                                        <span class="bg-black bg-opacity-50 text-white px-3 py-1 rounded-full text-xs">Klik untuk perbesar</span>
+                                    </div>
                                 </a>
                             </div>
                         </div>
 
                         <form method="POST" action="{{ route('admin.subscriptions.update', $subscription) }}">
                             @csrf
-                            @method('PATCH') <div class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg shadow space-y-4">
-                                <h3 class="text-lg font-medium">Aksi Verifikasi</h3>
+                            @method('PATCH') 
+                            
+                            <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 p-4 rounded-lg shadow-sm space-y-4">
+                                <h3 class="text-lg font-medium border-b pb-2">Aksi Verifikasi</h3>
+                                
                                 <div>
-                                    <x-input-label for="status" :value="__('Ubah Status Menjadi:')" />
-                                    <select id="status" name="status" class="block mt-1 w-full border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm">
-                                        <option value="revisi" {{ $subscription->status == 'revisi' ? 'selected' : '' }}>Revisi (Minta Perbaikan)</option>
-                                        <option value="active" {{ $subscription->status == 'active' ? 'selected' : '' }}>Setujui (Active)</option>
-                                        <option value="failed" {{ $subscription->status == 'failed' ? 'selected' : '' }}>Tolak (Failed)</option>
-                                        <option value="pending" {{ $subscription->status == 'pending' ? 'selected' : '' }} disabled>Diproses (Saat ini)</option>
+                                    <x-input-label for="status" :value="__('Keputusan Admin:')" />
+                                    <select id="status" name="status" class="block mt-1 w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm text-sm">
+                                        <option value="pending" {{ $subscription->status == 'pending' ? 'selected' : '' }} disabled>-- Pilih Keputusan --</option>
+                                        <option value="active" {{ $subscription->status == 'active' ? 'selected' : '' }} class="text-green-600 font-bold">✓ SETUJUI (Active)</option>
+                                        <option value="revisi" {{ $subscription->status == 'revisi' ? 'selected' : '' }} class="text-orange-600 font-bold">⚠ MINTA REVISI</option>
+                                        <option value="failed" {{ $subscription->status == 'failed' ? 'selected' : '' }} class="text-red-600 font-bold">✕ TOLAK (Failed)</option>
                                     </select>
                                 </div>
 
-                                <div id="revision-note-container" class="hidden">
-                                    <x-input-label for="revision_note" :value="__('Alasan Revisi (Wajib diisi)')" />
-                                    <textarea id="revision_note" name="revision_note" class="block mt-1 w-full border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm">{{ old('revision_note', $subscription->revision_note) }}</textarea>
+                                <div id="revision-note-container" class="hidden animate-fade-in-down">
+                                    <x-input-label for="revision_note" :value="__('Catatan Revisi (Wajib diisi)')" />
+                                    <textarea id="revision_note" name="revision_note" rows="3" class="block mt-1 w-full border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm text-sm" placeholder="Contoh: Bukti transfer buram, mohon upload ulang...">{{ old('revision_note', $subscription->revision_note) }}</textarea>
                                 </div>
 
-                                <div class="block">
-                                    <label for="admin_has_added_to_discord" class="inline-flex items-center">
+                                <div class="block pt-2">
+                                    <label for="admin_has_added_to_discord" class="inline-flex items-start">
                                         <input id="admin_has_added_to_discord" type="checkbox" 
-                                               class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" 
+                                               class="mt-1 rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" 
                                                name="admin_has_added_to_discord" value="1"
                                                {{ $subscription->admin_has_added_to_discord ? 'checked' : '' }}>
-                                        <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('User sudah dimasukkan ke Discord?') }}</span>
+                                        <span class="ms-2 text-sm text-gray-600 dark:text-gray-400 leading-tight">{{ __('Saya sudah memasukkan user ini ke Discord Community') }}</span>
                                     </label>
                                 </div>
                                 
-                                <div>
-                                    <x-primary-button class="w-full justify-center">
-                                        {{ __('Simpan Perubahan') }}
+                                <div class="pt-2">
+                                    <x-primary-button class="w-full justify-center bg-gray-800 hover:bg-gray-700">
+                                        {{ __('Simpan Keputusan') }}
                                     </x-primary-button>
                                 </div>
                             </div>
                         </form>
-                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -128,12 +156,15 @@
         document.addEventListener('DOMContentLoaded', function () {
             const statusSelect = document.getElementById('status');
             const revisionContainer = document.getElementById('revision-note-container');
+            const revisionNote = document.getElementById('revision_note');
 
             function toggleRevisionNote() {
                 if (statusSelect.value === 'revisi') {
                     revisionContainer.classList.remove('hidden');
+                    revisionNote.required = true; // Jadikan wajib jika revisi
                 } else {
                     revisionContainer.classList.add('hidden');
+                    revisionNote.required = false; // Tidak wajib jika bukan revisi
                 }
             }
 

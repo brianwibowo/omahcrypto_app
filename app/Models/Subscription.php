@@ -23,6 +23,7 @@ class Subscription extends Model
         'subscription_start_date',
         'subscription_end_date',
         'admin_has_added_to_discord',
+        'is_mentoring',
     ];
 
     /**
